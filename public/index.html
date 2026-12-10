@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head><meta charset="utf-8" /><title>Boardly Lite</title></head>
+  <body>
+    <h1>Boardly Lite</h1>
+    <form id="add" aria-label="Add card">
+      <label for="title">Card title</label>
+      <input id="title" name="title" />
+      <button type="submit">Add card</button>
+      <p id="error" role="alert"></p>
+    </form>
+    <ul id="cards" aria-label="Cards"></ul>
+    <script>
+      const list = document.getElementById("cards");
+      const error = document.getElementById("error");
+      async function load() {
+        const response = await fetch("/api/cards");
+        const cards = await response.json();
+        list.innerHTML = "";
+        for (const card of cards) {
+          const item = document.createElement("li");
+          item.textContent = card.title;
+          list.appendChild(item);
+        }
+      }
+      document.getElementById("add").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        error.textContent = "";
+        const response = await fetch("/api/cards", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ title: document.getElementById("title").value }) });
+        if (!response.ok) error.textContent = (await response.json()).error;
+        else { document.getElementById("title").value = ""; await load(); }
+      });
+      load();
+    </script>
+  </body>
+</html>
