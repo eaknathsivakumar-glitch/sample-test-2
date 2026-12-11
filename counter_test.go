@@ -1,10 +1,10 @@
 package counter
 
 import (
+	"fmt"
 	"os"
 	"testing"
 	"time"
-	"fmt"
 )
 
 func open(t *testing.T) *Counter {
@@ -29,5 +29,24 @@ func TestIncrement(t *testing.T) {
 		if err != nil || got != want {
 			t.Fatalf("got %d, %v; want %d", got, err, want)
 		}
+	}
+}
+
+func TestReset(t *testing.T) {
+	c := open(t)
+	name := fmt.Sprintf("test:%d", time.Now().UnixNano())
+	for i := 0; i < 2; i++ {
+		if _, err := c.Increment(name); err != nil {
+			t.Fatalf("Increment() error = %v", err)
+		}
+	}
+
+	if err := c.Reset(name); err != nil {
+		t.Fatalf("Reset() error = %v", err)
+	}
+
+	got, err := c.Increment(name)
+	if err != nil || got != 1 {
+		t.Fatalf("Increment() after Reset() = %d, %v; want 1", got, err)
 	}
 }

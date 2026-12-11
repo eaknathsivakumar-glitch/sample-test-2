@@ -55,3 +55,9 @@ func (c *Counter) Increment(name string) (int, error) {
 	}
 	return strconv.Atoi(strings.TrimPrefix(reply, ":"))
 }
+
+// Reset sets the named counter to zero.
+func (c *Counter) Reset(name string) error {
+	_, err := c.command("SET", name, "0")
+	return err
+}
