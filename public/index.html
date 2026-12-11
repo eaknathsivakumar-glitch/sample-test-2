@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Boardly Lite</title></head>
+<body>
+  <h1>Boardly Lite</h1>
+  <form id="add"><label for="title">Card title</label> <input id="title"> <button>Add card</button></form>
+  <p id="error" role="alert"></p>
+  <ul id="cards" aria-label="Cards"></ul>
+  <form id="share"><label for="to">Email to</label> <input id="to"> <button>Share first card</button></form>
+  <p id="status" role="status"></p>
+  <script>
+    let first;
+    const show = (id, text) => (document.getElementById(id).textContent = text);
+    async function load() {
+      const { cards } = await (await fetch("/api/cards")).json();
+      first = cards[0];
+      document.getElementById("cards").replaceChildren(...cards.map((c) => Object.assign(document.createElement("li"), { textContent: c.title })));
+    }
+    const post = (url, data) => fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(data) });
+    document.getElementById("add").onsubmit = async (e) => {
+      e.preventDefault(); show("error", "");
+      const res = await post("/api/cards", { title: document.getElementById("title").value });
+      if (!res.ok) return show("error", (await res.json()).error);
+      document.getElementById("title").value = ""; load();
+    };
+    document.getElementById("share").onsubmit = async (e) => {
+      e.preventDefault(); show("status", "");
+      if (!first) return show("status", "Add a card first");
+      const res = await post("/api/cards/" + first.id + "/share", { to: document.getElementById("to").value });
+      show("status", res.ok ? "Sent" : (await res.json()).error);
+    };
+    load();
+  </script>
+</body></html>
